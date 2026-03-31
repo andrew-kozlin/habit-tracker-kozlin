@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Dials 🎯</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiRGFpbHkgRGlhbHMiLCJzaG9ydF9uYW1lIjoiRGlhbHMiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBmMGYwZiIsInRoZW1lX2NvbG9yIjoiIzBmMGYwZiJ9">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2a2a2a;
+    --text: #e8e4df;
+    --text-dim: #8a8580;
+    --accent: #f0a050;
+    --accent-glow: #f0a05033;
+    --green: #5cb882;
+    --green-bg: #5cb88218;
+    --red: #e06060;
+    --red-bg: #e0606018;
+    --perfect: #ffd700;
+    --perfect-glow: #ffd70022;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Header ── */
+  .header {
+    max-width: 800px;
+    margin: 0 auto 1.5rem;
+    text-align: center;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .nav-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .nav-today {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 0.3rem 0.7rem;
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+    margin-bottom: 0.4rem;
+  }
+  .nav-today:hover { border-color: var(--accent); color: var(--accent); }
+
+  .month-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+
+  .mantra {
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 0.95rem;
+    margin-bottom: 0.6rem;
+    min-height: 1.4em;
+  }
+
+  .reminders {
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+    min-height: 1.4em;
+  }
+
+  /* ── Setup Panel ── */
+  .setup-panel {
+    max-width: 800px;
+    margin: 0 auto 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .setup-toggle {
+    width: 100%;
+    padding: 0.8rem 1.2rem;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s;
+  }
+  .setup-toggle:hover { color: var(--text); }
+  .setup-toggle .arrow { transition: transform 0.2s; font-size: 0.7rem; }
+  .setup-toggle.open .arrow { transform: rotate(90deg); }
+
+  .setup-body {
+    display: none;
+    padding: 0 1.2rem 1.2rem;
+  }
+  .setup-body.open { display: block; }
+
+  .setup-body label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .setup-body input, .setup-body textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    margin-bottom: 0.8rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .setup-body input:focus, .setup-body textarea:focus {
+    border-color: var(--accent);
+  }
+  .setup-body textarea { resize: vertical; min-height: 50px; }
+
+  .habits-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .habit-input-row {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .habit-input-row input { margin-bottom: 0; flex: 1; }
+  .habit-input-row .remove-habit {
+    background: none;
+    border: none;
+    color: var(--red);
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 0.3rem;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .habit-input-row .remove-habit:hover { opacity: 1; }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  .btn-accent {
+    background: var(--accent);
+    color: var(--bg);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn-accent:hover { background: #e09040; color: var(--bg); border-color: #e09040; }
+
+  /* ── Stats Bar ── */
+  .stats-bar {
+    max-width: 800px;
+    margin: 0 auto 1rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+  }
+
+  /* ── Tracker Grid ── */
+  .tracker {
+    max-width: 800px;
+    margin: 0 auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  thead th {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: var(--surface); }
+  tbody tr.today { background: var(--accent-glow); }
+  tbody tr.perfect-row { background: var(--perfect-glow); }
+
+  td {
+    padding: 0.5rem 0.4rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td.day-cell {
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-align: right;
+    padding-right: 0.6rem;
+    min-width: 50px;
+  }
+
+  td.date-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--text);
+    min-width: 65px;
+    text-align: left;
+  }
+
+  td.habit-cell {
+    cursor: pointer;
+    user-select: none;
+    font-size: 1.1rem;
+    min-width: 50px;
+    transition: transform 0.1s;
+    position: relative;
+  }
+  td.habit-cell:active { transform: scale(0.9); }
+  td.habit-cell .check { color: var(--green); }
+  td.habit-cell .cross { color: var(--red); }
+
+  td.bonus-cell {
+    font-size: 1.2rem;
+    min-width: 40px;
+    cursor: default;
+  }
+
+  tr.weekend td.day-cell { color: var(--accent); }
+
+  .tracker::-webkit-scrollbar { height: 4px; }
+  .tracker::-webkit-scrollbar-track { background: var(--surface); }
+  .tracker::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── Connection Status ── */
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 0.4rem;
+    background: var(--red);
+    vertical-align: middle;
+  }
+  .status-dot.connected { background: var(--green); }
+
+  .footer {
+    max-width: 800px;
+    margin: 1.5rem auto 0;
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  /* ── Emoji Picker ── */
+  .emoji-picker-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #00000066;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .emoji-picker-overlay.open { display: flex; }
+
+  .emoji-picker {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.3rem;
+    max-width: 280px;
+  }
+  .emoji-picker button {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.4rem;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .emoji-picker button:hover { background: var(--surface2); }
+
+  /* ── Empty State ── */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-dim);
+  }
+  .empty-state .emoji { font-size: 2.5rem; margin-bottom: 0.8rem; }
+  .empty-state p { font-size: 0.9rem; margin-bottom: 1rem; }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    body { padding: 1rem 0.5rem; }
+    .month-title { font-size: 1.6rem; }
+    .month-nav { gap: 0.5rem; }
+    table { font-size: 0.78rem; }
+    td.habit-cell { font-size: 1rem; min-width: 40px; }
+    thead th { font-size: 0.65rem; padding: 0.5rem 0.2rem; }
+    td { padding: 0.45rem 0.2rem; }
+    .stats-bar { gap: 0.6rem; }
+    .stat-num { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<div class="header">
+  <div class="month-nav">
+    <button class="nav-btn" onclick="navMonth(-1)" title="Previous month">←</button>
+    <div class="month-title" id="monthTitle"></div>
+    <button class="nav-btn" onclick="navMonth(1)" title="Next month">→</button>
+  </div>
+  <button class="nav-today" onclick="navToday()">Today</button>
+  <div class="mantra" id="mantraDisplay"></div>
+  <div class="reminders" id="remindersDisplay"></div>
+</div>
+
+<!-- ── Setup Panel ── -->
+<div class="setup-panel">
+  <button class="setup-toggle" id="setupToggle" onclick="toggleSetup()">
+    <span class="arrow">▶</span> Monthly Setup
+  </button>
+  <div class="setup-body" id="setupBody">
+    <label>Month Display Name</label>
+    <input type="text" id="inputMonthName" placeholder="April 2026 🎯🔥">
+
+    <label>Mantra / Quote</label>
+    <input type="text" id="inputMantra" placeholder="Chase progress not perfection">
+
+    <label>Daily Reminders</label>
+    <textarea id="inputReminders" placeholder="(1) Be where your feet are&#10;(2) Envision your 90 year old self"></textarea>
+
+    <label>Daily Habits (3-5)</label>
+    <div class="habits-setup" id="habitsSetup"></div>
+    <div class="btn-row" style="margin-bottom:1rem;">
+      <button class="btn" onclick="addHabitInput()">+ Add Habit</button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="saveSetup()">💾 Save Setup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Stats ── -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat"><div class="stat-num" id="statStreak">0</div><div class="stat-label">Current Streak</div></div>
+  <div class="stat"><div class="stat-num" id="statPerfect">0</div><div class="stat-label">Perfect Days</div></div>
+  <div class="stat"><div class="stat-num" id="statRate">0%</div><div class="stat-label">Completion</div></div>
+</div>
+
+<!-- ── Tracker Table ── -->
+<div class="tracker">
+  <table>
+    <thead id="tableHead"></thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- ── Footer ── -->
+<div class="footer">
+  <span class="status-dot" id="statusDot"></span>
+  <span id="statusText">Local only — connect Firebase for sync</span>
+</div>
+
+<!-- ── Emoji Picker ── -->
+<div class="emoji-picker-overlay" id="emojiOverlay">
+  <div class="emoji-picker" id="emojiPicker"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey:            "AIzaSyBxTrCRrLVU2VJKMSckTpK_2CSWu-XlqwU",
+    authDomain:        "habit-tracker-kozlin.firebaseapp.com",
+    databaseURL:       "https://habit-tracker-kozlin-default-rtdb.firebaseio.com",
+    projectId:         "habit-tracker-kozlin",
+    storageBucket:     "habit-tracker-kozlin.firebasestorage.app",
+    messagingSenderId: "657637100730",
+    appId:             "1:657637100730:web:35dbf7d920ffe918214683"
+  });
+</script>
+
+<script>
+// ══════════════════════════════════════════════════
+//  DATA MODEL
+//  All months stored under one object:
+//  { months: { "2026-04": { monthName, mantra, reminders, habits, checks, bonus }, ... } }
+// ══════════════════════════════════════════════════
+const STORE_KEY = 'dailydials_v2';
+const MONTH_NAMES = ['January','February','March','April','May','June',
+                     'July','August','September','October','November','December'];
+
+// Currently viewed month
+let viewYear, viewMonth; // viewMonth is 0-indexed
+
+// All data
+let allData = {};
+
+function monthKey(y, m) { return `${y}-${String(m+1).padStart(2,'0')}`; }
+
+function getMonthData() {
+  const key = monthKey(viewYear, viewMonth);
+  return (allData.months && allData.months[key]) || null;
+}
+
+function setMonthData(md) {
+  if (!allData.months) allData.months = {};
+  allData.months[monthKey(viewYear, viewMonth)] = md;
+}
+
+function defaultMonthData(y, m) {
+  return {
+    monthName: `${MONTH_NAMES[m]} ${y} 🎯🔥`,
+    mantra: '',
+    reminders: '',
+    habits: [],
+    checks: {},
+    bonus: {}
+  };
+}
+
+// ══════════════════════════════════════════════════
+//  PERSISTENCE — localStorage + optional Firebase
+// ══════════════════════════════════════════════════
+function getFirebaseRef() {
+  if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
+    return firebase.database().ref('dailydials');
+  }
+  return null;
+}
+
+function loadAllData() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+    if (raw && raw.months) return raw;
+  } catch {}
+
+  // Migrate from v1 format if it exists
+  try {
+    const v1 = JSON.parse(localStorage.getItem('dailydials'));
+    if (v1 && v1.habits) {
+      const key = monthKey(v1.year, v1.month);
+      const migrated = { months: {} };
+      migrated.months[key] = {
+        monthName: v1.monthName,
+        mantra: v1.mantra,
+        reminders: v1.reminders,
+        habits: v1.habits,
+        checks: v1.checks || {},
+        bonus: v1.bonus || {}
+      };
+      return migrated;
+    }
+  } catch {}
+
+  return { months: {} };
+}
+
+function saveAllData() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(allData));
+  const ref = getFirebaseRef();
+  if (ref) ref.set(allData);
+}
+
+function listenForSync() {
+  const ref = getFirebaseRef();
+  if (!ref) return;
+  document.getElementById('statusDot').classList.add('connected');
+  document.getElementById('statusText').textContent = 'Synced via Firebase';
+  ref.on('value', snap => {
+    const val = snap.val();
+    if (val && val.months) {
+      allData = val;
+      localStorage.setItem(STORE_KEY, JSON.stringify(allData));
+      render();
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  MONTH NAVIGATION
+// ══════════════════════════════════════════════════
+function navMonth(delta) {
+  viewMonth += delta;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+  // Close setup panel when navigating
+  const body = document.getElementById('setupBody');
+  const btn = document.getElementById('setupToggle');
+  body.classList.remove('open');
+  btn.classList.remove('open');
+  render();
+}
+
+function navToday() {
+  const now = new Date();
+  viewYear = now.getFullYear();
+  viewMonth = now.getMonth();
+  render();
+}
+
+// ══════════════════════════════════════════════════
+//  SETUP PANEL
+// ══════════════════════════════════════════════════
+function toggleSetup() {
+  const btn = document.getElementById('setupToggle');
+  const body = document.getElementById('setupBody');
+  const open = body.classList.toggle('open');
+  btn.classList.toggle('open', open);
+  if (open) populateSetup();
+}
+
+function populateSetup() {
+  const md = getMonthData() || defaultMonthData(viewYear, viewMonth);
+  document.getElementById('inputMonthName').value = md.monthName || '';
+  document.getElementById('inputMantra').value = md.mantra || '';
+  document.getElementById('inputReminders').value = md.reminders || '';
+  const container = document.getElementById('habitsSetup');
+  container.innerHTML = '';
+  (md.habits || []).forEach(h => addHabitInput(h));
+  if (!md.habits || md.habits.length === 0) addHabitInput();
+}
+
+function addHabitInput(value = '') {
+  const container = document.getElementById('habitsSetup');
+  const row = document.createElement('div');
+  row.className = 'habit-input-row';
+  row.innerHTML = `<input type="text" value="${escHtml(value)}" placeholder="Habit name">
+    <button class="remove-habit" onclick="this.parentElement.remove()">✕</button>`;
+  container.appendChild(row);
+}
+
+function saveSetup() {
+  const habits = [...document.querySelectorAll('#habitsSetup input')]
+    .map(i => i.value.trim()).filter(Boolean);
+  if (habits.length < 1) { alert('Add at least one habit!'); return; }
+
+  let md = getMonthData();
+  if (!md) md = defaultMonthData(viewYear, viewMonth);
+
+  md.monthName = document.getElementById('inputMonthName').value.trim() || md.monthName;
+  md.mantra = document.getElementById('inputMantra').value.trim();
+  md.reminders = document.getElementById('inputReminders').value.trim();
+  md.habits = habits;
+
+  setMonthData(md);
+  saveAllData();
+  render();
+  toggleSetup();
+}
+
+// ══════════════════════════════════════════════════
+//  RENDERING
+// ══════════════════════════════════════════════════
+const BONUS_EMOJIS = ['⭐','🔥','💎','🏆','✨','👑','🎯','💪','🚀','🌟','💯','🎉'];
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function dateKey(day) {
+  return `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+function render() {
+  const md = getMonthData();
+
+  // Header
+  const fallbackTitle = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+  document.getElementById('monthTitle').textContent = md ? (md.monthName || fallbackTitle) : fallbackTitle;
+  document.getElementById('mantraDisplay').textContent = md ? (md.mantra || '') : '';
+  document.getElementById('remindersDisplay').textContent = md ? (md.reminders || '') : '';
+
+  const habits = md ? (md.habits || []) : [];
+  const checks = md ? (md.checks || {}) : {};
+  const bonus  = md ? (md.bonus  || {}) : {};
+  const numDays = getDaysInMonth(viewYear, viewMonth);
+  const today = new Date();
+  const todayDay = (today.getFullYear() === viewYear && today.getMonth() === viewMonth)
+    ? today.getDate() : -1;
+
+  // Table head
+  const thead = document.getElementById('tableHead');
+  const tbody = document.getElementById('tableBody');
+
+  if (habits.length === 0) {
+    thead.innerHTML = '';
+    tbody.innerHTML = `<tr><td colspan="99">
+      <div class="empty-state">
+        <div class="emoji">📋</div>
+        <p>No habits set up for ${MONTH_NAMES[viewMonth]} ${viewYear} yet.</p>
+        <button class="btn btn-accent" onclick="toggleSetup()">⚙️ Set Up This Month</button>
+      </div>
+    </td></tr>`;
+    document.getElementById('statStreak').textContent = '0';
+    document.getElementById('statPerfect').textContent = '0';
+    document.getElementById('statRate').textContent = '0%';
+    return;
+  }
+
+  thead.innerHTML = `<tr>
+    <th></th><th></th>
+    ${habits.map(h => `<th>${escHtml(h)}</th>`).join('')}
+    <th></th>
+  </tr>`;
+
+  tbody.innerHTML = '';
+
+  let perfectDays = 0;
+  let totalChecks = 0;
+  let totalCells = 0;
+  let currentStreak = 0;
+
+  const rows = [];
+  for (let d = 1; d <= numDays; d++) {
+    const dt = new Date(viewYear, viewMonth, d);
+    const dayName = DAY_NAMES[dt.getDay()];
+    const dk = dateKey(d);
+    const isWeekend = dt.getDay() === 0 || dt.getDay() === 6;
+    const isToday = d === todayDay;
+
+    let allChecked = habits.length > 0;
+    let anyMarked = false;
+    const cells = habits.map((_, hi) => {
+      const key = `${dk}_${hi}`;
+      const val = checks[key];
+      if (val === 'check') { totalChecks++; anyMarked = true; }
+      else if (val === 'cross') { allChecked = false; anyMarked = true; }
+      else { allChecked = false; }
+      totalCells++;
+      return { key, val, hi, dk };
+    });
+
+    const isPerfect = allChecked && anyMarked;
+    if (isPerfect) perfectDays++;
+
+    rows.push({ d, dayName, dk, isWeekend, isToday, cells, isPerfect, anyMarked });
+  }
+
+  // Streak
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const r = rows[i];
+    if (r.d > todayDay && todayDay > 0) continue;
+    if (!r.anyMarked) continue;
+    if (r.isPerfect) currentStreak++;
+    else break;
+  }
+
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    if (r.isWeekend) tr.classList.add('weekend');
+    if (r.isToday) tr.classList.add('today');
+    if (r.isPerfect) tr.classList.add('perfect-row');
+
+    const bns = bonus[r.dk] || (r.isPerfect ? '⭐' : '');
+
+    tr.innerHTML = `
+      <td class="day-cell">${r.dayName}</td>
+      <td class="date-cell">${viewMonth+1}/${r.d}</td>
+      ${r.cells.map(c => {
+        let inner = '';
+        if (c.val === 'check') inner = '<span class="check">✓</span>';
+        else if (c.val === 'cross') inner = '<span class="cross">✗</span>';
+        return `<td class="habit-cell" data-key="${c.key}" onclick="cycleCheck('${c.key}')">${inner}</td>`;
+      }).join('')}
+      <td class="bonus-cell" data-dk="${r.dk}" onclick="pickBonus('${r.dk}')">${bns}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Stats
+  document.getElementById('statStreak').textContent = currentStreak;
+  document.getElementById('statPerfect').textContent = perfectDays;
+  const rate = totalCells > 0 ? Math.round((totalChecks / totalCells) * 100) : 0;
+  document.getElementById('statRate').textContent = rate + '%';
+
+  // Auto-scroll to today
+  const todayRow = tbody.querySelector('.today');
+  if (todayRow) todayRow.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════════
+//  INTERACTIONS
+// ══════════════════════════════════════════════════
+function cycleCheck(key) {
+  let md = getMonthData();
+  if (!md) return;
+  if (!md.checks) md.checks = {};
+  const cur = md.checks[key];
+  if (!cur) md.checks[key] = 'check';
+  else if (cur === 'check') md.checks[key] = 'cross';
+  else delete md.checks[key];
+  setMonthData(md);
+  saveAllData();
+  render();
+}
+
+let pendingBonusDk = null;
+function pickBonus(dk) {
+  pendingBonusDk = dk;
+  const picker = document.getElementById('emojiPicker');
+  picker.innerHTML = BONUS_EMOJIS.map(e =>
+    `<button onclick="setBonus('${e}')">${e}</button>`
+  ).join('') + `<button onclick="setBonus('')">✕</button>`;
+  document.getElementById('emojiOverlay').classList.add('open');
+}
+
+function setBonus(emoji) {
+  let md = getMonthData();
+  if (!md) return;
+  if (!md.bonus) md.bonus = {};
+  if (emoji) md.bonus[pendingBonusDk] = emoji;
+  else delete md.bonus[pendingBonusDk];
+  document.getElementById('emojiOverlay').classList.remove('open');
+  setMonthData(md);
+  saveAllData();
+  render();
+}
+
+document.getElementById('emojiOverlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) {
+    e.currentTarget.classList.remove('open');
+  }
+});
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+allData = loadAllData();
+const now = new Date();
+viewYear = now.getFullYear();
+viewMonth = now.getMonth();
+render();
+listenForSync();
+</script>
+</body>
+</html>
